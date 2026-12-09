@@ -17,6 +17,9 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
 
+import java.util.Arrays;
+import java.util.stream.Collectors;
+
 /**
  * Modify this small program adding new filters.
  * Realize this exercise using as much as possible the Stream library.
@@ -41,7 +44,20 @@ public final class LambdaFilter extends JFrame {
         /**
          * Commands.
          */
-        IDENTITY("No modifications", Function.identity());
+        IDENTITY("No modifications", Function.identity()),
+        FILTER("Filter", s -> s.toLowerCase()),
+        COUNTCHARS("Count chars", s -> Integer.toString(s.length())),
+        COUNTLINES("Count lines", s -> Long.toString(s.lines().count())),
+        LISTALPHABETICAL("List in alphabetical order", s -> Arrays.stream(s.split("\\s+"))
+                                                                .filter(w -> !w.isEmpty())
+                                                                .sorted()
+                                                                .collect(Collectors.joining(" "))),
+        COUNTWORDS("Count words", s -> Arrays.stream(s.split("\\s+"))
+                                                                .filter(w -> !w.isEmpty())
+                                                                .collect(Collectors.groupingBy(w -> w, Collectors.counting()))
+                                                                .entrySet().stream().sorted((e1, e2) -> e1.getKey().compareTo(e2.getKey()))
+                                                                .map(e -> e.getKey() + " -> " + e.getValue())
+                                                                .collect(Collectors.joining("\n")));
 
         private final String commandName;
         private final Function<String, String> fun;
